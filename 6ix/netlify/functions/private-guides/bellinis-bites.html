@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BELLINIS AND BITES — The 6ix Guide</title>
+<meta name="description" content="Food, nightlife and Toronto references — with the difference between a lyric and a recommendation made clear.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Mono:wght@400;700&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<style>
+:root{--bg:#070707;--panel:#111;--panel2:#171717;--gold:#d6aa45;--cream:#f3ecd9;--muted:#aaa;--line:#2b2b2b}
+*{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:var(--bg);color:var(--cream);font-family:'Work Sans',Arial,sans-serif}
+a{color:inherit} .wrap{width:min(1180px,92vw);margin:auto} .mono{font-family:'Space Mono',monospace}
+header{min-height:82vh;display:flex;align-items:flex-end;padding:110px 0 70px;position:relative;overflow:hidden;border-bottom:1px solid var(--line);background:
+radial-gradient(circle at 75% 20%,rgba(214,170,69,.17),transparent 30%),
+linear-gradient(135deg,#080808 25%,#121212 100%)}
+header:after{content:"6";position:absolute;right:-2vw;top:-12vh;font:700 70vw/1 'Anton';color:rgba(255,255,255,.018);pointer-events:none}
+.brand{position:absolute;top:26px;left:4vw;font:700 13px/1 'Space Mono';letter-spacing:.19em;color:var(--gold)}
+.hero{position:relative;z-index:1;max-width:900px} .eyebrow,.section-kicker{font:700 12px/1.4 'Space Mono';letter-spacing:.22em;color:var(--gold);text-transform:uppercase}
+h1{font:400 clamp(72px,16vw,190px)/.8 'Anton';letter-spacing:-.02em;margin:14px 0 25px} .hero p{font-size:clamp(20px,2.4vw,31px);max-width:800px;line-height:1.35;margin:0 0 20px}
+.meta{font:700 12px/1.5 'Space Mono';text-transform:uppercase;letter-spacing:.08em;color:#c8c1ae}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px} .btn{display:inline-block;padding:14px 18px;border:1px solid var(--gold);text-decoration:none;font:700 12px 'Space Mono';text-transform:uppercase;letter-spacing:.06em;background:var(--gold);color:#080808}
+.btn.alt{background:transparent;color:var(--cream)} section{padding:72px 0} .intro-grid{display:grid;grid-template-columns:.9fr 1.5fr;gap:60px;align-items:start}
+h2{font:400 clamp(42px,6vw,78px)/.96 'Anton';text-transform:uppercase;margin:10px 0 25px} .lede{font-size:21px;line-height:1.6;color:#ddd}
+.before{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-top:35px} .before div{background:#0d0d0d;padding:20px} .before strong{display:block;color:var(--gold);font:700 11px 'Space Mono';letter-spacing:.08em;margin-bottom:8px} .before span{font-size:14px;color:#bbb;line-height:1.5}
+.route-layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(390px,.95fr);gap:24px;align-items:start} #map{height:68vh;min-height:520px;position:sticky;top:18px;border:1px solid var(--line);background:#111}
+.stop-list{display:grid;gap:14px} .stop-card{background:var(--panel);border:1px solid var(--line);padding:24px;transition:.2s} .stop-card:hover{border-color:#5a4928}
+.stop-top{display:flex;align-items:center;gap:15px} .num{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#070707;font:700 13px 'Space Mono'} .tag,.day{font:700 10px 'Space Mono';letter-spacing:.1em;color:var(--gold)} .day{display:inline-block;color:#eee;margin-bottom:6px}
+.stop-card h3{font:400 34px/1 'Anton';text-transform:uppercase;margin:17px 0 7px} .track{font:700 12px 'Space Mono';color:var(--gold);margin-bottom:15px} .stop-card p{color:#ccc;line-height:1.55}
+.access{font-size:13px;line-height:1.55;padding-top:14px;border-top:1px solid var(--line);color:#aaa} .access strong{font:700 10px 'Space Mono';color:#ddd}
+.foodbox{margin-top:16px;background:#1c1810;border-left:3px solid var(--gold);padding:15px;font-size:14px;line-height:1.55} .food-label{font:700 11px 'Space Mono';letter-spacing:.1em;color:var(--gold);margin-bottom:6px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px} .actions a,.actions button{font:700 10px 'Space Mono';text-transform:uppercase;letter-spacing:.04em;background:#090909;color:#ddd;border:1px solid #393939;padding:10px 11px;text-decoration:none;cursor:pointer} .actions a:hover,.actions button:hover{border-color:var(--gold);color:var(--gold)}
+.visited{display:flex;gap:8px;align-items:center;margin-top:18px;font:700 10px 'Space Mono';color:#777;text-transform:uppercase} .progressbar{height:4px;background:#222;margin:18px 0 8px} .progressbar i{display:block;height:100%;width:0;background:var(--gold);transition:.25s} .progresstext{font:700 10px 'Space Mono';color:#888}
+.legend{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0 25px} .legend span{border:1px solid #333;padding:8px 10px;font:700 9px 'Space Mono';color:#aaa}
+.legal{border-top:1px solid var(--line);background:#0b0b0b} .legal-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);border:1px solid var(--line)} .legal-grid>div{background:#0d0d0d;padding:22px} .legal h3{font:400 24px 'Anton';text-transform:uppercase;margin:0 0 8px} .legal p{font-size:13px;line-height:1.65;color:#aaa;margin:0} .legal-note{margin-top:22px;border:1px solid #433718;padding:18px;color:#c7b98f;font-size:13px;line-height:1.6}
+footer{padding:34px 0 50px;border-top:1px solid var(--line);font:700 10px 'Space Mono';color:#777} .footerrow{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.leaflet-container{font-family:'Work Sans',sans-serif} .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#111;color:#eee} .leaflet-popup-content b{color:#d6aa45} .pin{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#d6aa45;color:#050505;border:2px solid #050505;font:700 11px 'Space Mono';box-shadow:0 0 0 2px #d6aa45}
+@media(max-width:850px){header{min-height:70vh}.intro-grid,.route-layout{grid-template-columns:1fr}#map{position:relative;top:auto;height:55vh;min-height:420px}.before{grid-template-columns:1fr 1fr}.legal-grid{grid-template-columns:1fr}}
+@media(max-width:520px){.before{grid-template-columns:1fr}section{padding:52px 0}.stop-card{padding:19px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">THE 6IX GUIDE / INDEPENDENT TORONTO GUIDE</div>
+  <div class="wrap hero">
+    <div class="eyebrow">SELF-GUIDED ITINERARY</div>
+    <h1>BELLINIS AND BITES</h1>
+    <p>Food, nightlife and Toronto references — with the difference between a lyric and a recommendation made clear.</p>
+    <div class="meta">5 stops · afternoon/evening · reservations recommended</div>
+    <div class="hero-actions"><a class="btn" href="#route">Start the route</a><a class="btn alt" href="#legal">Read disclaimer</a></div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap intro-grid">
+    <div><div class="section-kicker">THE PLAN</div><h2>Toronto, with a reason for every stop.</h2></div>
+    <div><p class="lede">A food-first route. Every stop is tagged so customers know whether the connection is a lyric, a documented visit/business connection, or simply our editorial order recommendation.</p>
+      <div class="before">
+        <div><strong>NO LYRICS</strong><span>Song titles and locations only; the guide does not reproduce lyrics.</span></div>
+        <div><strong>PUBLIC-SAFE</strong><span>Residential and street references are exterior/public-area stops only.</span></div>
+        <div><strong>VERIFY TODAY</strong><span>Check hours, closures, reservations, weather and routing before leaving.</span></div>
+        <div><strong>DRIVER SAFETY</strong><span>Passenger handles the guide; never interact with the site while driving.</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="route">
+  <div class="wrap">
+    <div class="section-kicker">INTERACTIVE ROUTE</div>
+    <h2>Follow the 6.</h2>
+    <div class="legend"><span>GOLD PINS = ROUTE STOPS</span><span>LINE = SCHEMATIC CONNECTION</span><span>STREET REFERENCES MAY USE REPRESENTATIVE PINS</span></div>
+    <div class="progressbar"><i id="prog"></i></div><div class="progresstext" id="progtext">0 / 5 visited</div>
+    <div class="route-layout">
+      <div id="map" aria-label="Interactive itinerary map"></div>
+      <div class="stop-list">
+        <article class="stop-card" id="stop-1" data-stop="1">
+          <div class="stop-top"><div class="num">01</div><div><div class="tag">FOOD + LYRIC</div></div></div>
+          <h3>GRETA Toronto</h3>
+          <div class="track">High Fives</div>
+          <p>GRETA received a direct 2026 name-check, making it one of the newest Toronto nightlife references in the route.</p>
+          <div class="access"><strong>VISIT NOTE</strong> — 590 King St W. Confirm current hours, events, age requirements and reservations.</div>
+          <div class="foodbox"><div class="food-label">ORDER THE VIBE</div><div>Start with street-food-style bites and a drink that fits the night. The song names the venue, not a specific documented dish.</div></div>
+          <div class="actions">
+            <button class="mapfocus" data-stop="1">Show on map</button>
+            <a href="https://www.google.com/maps/search/?api=1&query=43.64439,-79.39965" target="_blank" rel="noopener noreferrer">Open directions ↗</a>
+            <a href="https://nowtoronto.com/culture/the-story-behind-drakes-greta-bar-shoutout-on-high-fives/" target="_blank" rel="noopener noreferrer">Source note ↗</a>
+          </div>
+          <label class="visited"><input type="checkbox" data-check="1"> Mark visited</label>
+        </article>
+
+        <article class="stop-card" id="stop-2" data-stop="2">
+          <div class="stop-top"><div class="num">02</div><div><div class="tag">BUSINESS CONNECTION</div></div></div>
+          <h3>Dave’s Hot Chicken — Yonge</h3>
+          <div class="track">Artist / investor connection</div>
+          <p>A non-lyric bonus stop tied to Drake’s investment connection with the brand. We keep it explicitly separate from lyric locations.</p>
+          <div class="access"><strong>VISIT NOTE</strong> — 328 Yonge St. Confirm current location hours before travelling.</div>
+          <div class="foodbox"><div class="food-label">6IX GUIDE PICK</div><div>Slider + tender + fries + Dave’s Sauce. Editorial pick only — not presented as a documented artist order.</div></div>
+          <div class="actions">
+            <button class="mapfocus" data-stop="2">Show on map</button>
+            <a href="https://www.google.com/maps/search/?api=1&query=43.65716,-79.38164" target="_blank" rel="noopener noreferrer">Open directions ↗</a>
+            <a href="https://about.daveshotchicken.com/locations/" target="_blank" rel="noopener noreferrer">Source note ↗</a>
+          </div>
+          <label class="visited"><input type="checkbox" data-check="2"> Mark visited</label>
+        </article>
+
+        <article class="stop-card" id="stop-3" data-stop="3">
+          <div class="stop-top"><div class="num">03</div><div><div class="tag">FOOD + LYRIC</div></div></div>
+          <h3>Sotto Sotto</h3>
+          <div class="track">Pound Cake · 5AM in Toronto</div>
+          <p>A core food stop because the restaurant appears across multiple Toronto music references.</p>
+          <div class="access"><strong>VISIT NOTE</strong> — 120 Avenue Rd. Confirm reservations and dress code.</div>
+          <div class="foodbox"><div class="food-label">ORDER THE VIBE</div><div>Pair an Italian pasta or signature antipasto with wine if appropriate for your evening. The connection is restaurant/wine context, not a specific documented dish.</div></div>
+          <div class="actions">
+            <button class="mapfocus" data-stop="3">Show on map</button>
+            <a href="https://www.google.com/maps/search/?api=1&query=43.67374,-79.3965" target="_blank" rel="noopener noreferrer">Open directions ↗</a>
+            <a href="https://sottosotto.ca/toronto/" target="_blank" rel="noopener noreferrer">Source note ↗</a>
+          </div>
+          <label class="visited"><input type="checkbox" data-check="3"> Mark visited</label>
+        </article>
+
+        <article class="stop-card" id="stop-4" data-stop="4">
+          <div class="stop-top"><div class="num">04</div><div><div class="tag">FOOD + LYRIC</div></div></div>
+          <h3>Joso’s</h3>
+          <div class="track">5AM in Toronto</div>
+          <p>A direct restaurant reference and one of Toronto’s most distinctive seafood dining rooms.</p>
+          <div class="access"><strong>VISIT NOTE</strong> — 202 Davenport Rd. Reserve ahead.</div>
+          <div class="foodbox"><div class="food-label">6IX GUIDE PICK</div><div>Grilled octopus, Gamberoni or whole grilled fish based on the current menu. These are Guide picks, not artist-order claims.</div></div>
+          <div class="actions">
+            <button class="mapfocus" data-stop="4">Show on map</button>
+            <a href="https://www.google.com/maps/search/?api=1&query=43.67455,-79.3973" target="_blank" rel="noopener noreferrer">Open directions ↗</a>
+            <a href="https://www.josos.com/menu/" target="_blank" rel="noopener noreferrer">Source note ↗</a>
+          </div>
+          <label class="visited"><input type="checkbox" data-check="4"> Mark visited</label>
+        </article>
+
+        <article class="stop-card" id="stop-5" data-stop="5">
+          <div class="stop-top"><div class="num">05</div><div><div class="tag">RECENT CONNECTION</div></div></div>
+          <h3>Paros Yorkville</h3>
+          <div class="track">2026 Yorkville visit</div>
+          <p>A recent documented visit makes Paros a natural late-night finish while keeping the route concentrated around Yorkville.</p>
+          <div class="access"><strong>VISIT NOTE</strong> — 119 Yorkville Ave. Check current event schedule and reservation requirements.</div>
+          <div class="foodbox"><div class="food-label">ORDER THE CONNECTION</div><div>The documented visit centered on premium spirits rather than a food lyric. For a shareable food order, the current Paros Platter is a practical 6IX Guide Pick.</div></div>
+          <div class="actions">
+            <button class="mapfocus" data-stop="5">Show on map</button>
+            <a href="https://www.google.com/maps/search/?api=1&query=43.67062,-79.39455" target="_blank" rel="noopener noreferrer">Open directions ↗</a>
+            <a href="https://parosyorkville.com/" target="_blank" rel="noopener noreferrer">Source note ↗</a>
+          </div>
+          <label class="visited"><input type="checkbox" data-check="5"> Mark visited</label>
+        </article></div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+<section class="legal" id="legal">
+  <div class="section-kicker">IMPORTANT INFORMATION</div>
+  <h2>Independent guide. Know before you go.</h2>
+  <div class="legal-grid">
+    <div>
+      <h3>Independent / no affiliation</h3>
+      <p>The 6ix Guide is an independently created Toronto travel and cultural guide. It is not affiliated with, authorized by, endorsed by, sponsored by, or produced in partnership with Drake, OVO, any record label, artist, venue, restaurant, property owner, or other third party referenced in this guide.</p>
+    </div>
+    <div>
+      <h3>Names, music & trademarks</h3>
+      <p>Artist names, song and album titles, venue names, restaurant names and other third-party names are used only for informational and descriptive purposes. All trademarks, music, lyrics, artwork, photographs and other intellectual property remain the property of their respective owners. This guide does not reproduce song lyrics, album artwork or official artist imagery.</p>
+    </div>
+    <div>
+      <h3>Public access & private property</h3>
+      <p>Visit only lawful public areas. Do not enter private residences, restricted areas, staff-only spaces, construction zones or private property without permission. Residential locations are exterior/public-sidewalk stops only. Do not attempt to identify, approach or contact residents.</p>
+    </div>
+    <div>
+      <h3>Safety & transportation</h3>
+      <p>Use your own judgment and obey all laws, posted signs, traffic rules and transit instructions. Never use this guide while actively driving. Routes, walking conditions, neighbourhood conditions, closures and travel times can change. Choose transportation appropriate to weather, mobility and local conditions.</p>
+    </div>
+    <div>
+      <h3>Restaurants & recommendations</h3>
+      <p>Hours, menus, prices, dress codes, reservation policies and availability can change without notice. “Order the Reference,” “Order the Connection,” “Order the Vibe” and “6IX Guide Pick” are editorial labels. Unless explicitly stated otherwise, a recommendation is not a claim that an artist personally ordered, endorsed or prefers that item.</p>
+    </div>
+    <div>
+      <h3>Historic / temporary locations</h3>
+      <p>Some stops commemorate past events or temporary activations. Installations, businesses or physical features may no longer be present. The guide describes the historical connection to the site; it does not guarantee that any past activation or object remains there.</p>
+    </div>
+    <div>
+      <h3>Third-party links & maps</h3>
+      <p>Map, navigation, reservation and external website links are provided for convenience and are controlled by third parties. The 6ix Guide is not responsible for third-party content, availability, directions, data practices, fees or services. Verify your destination before travelling.</p>
+    </div>
+    <div>
+      <h3>No guarantee / limitation</h3>
+      <p>This guide is provided for general travel and cultural information. Although reasonable care is taken in researching the itinerary, information can become outdated or incomplete. To the extent permitted by law, use of the guide and participation in the itinerary are at your own risk.</p>
+    </div>
+  </div>
+  <div class="legal-note"><strong>Short-form disclaimer:</strong> Independent Toronto guide — not affiliated with, endorsed by, or produced in partnership with the artist or his label.</div>
+</section>
+</div>
+
+<footer><div class="wrap footerrow"><span>© 2026 THE 6IX GUIDE</span><span>Independent Toronto guide — no artist, label, venue or restaurant affiliation.</span></div></footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script>
+const stops = [{"n": 1, "name": "GRETA Toronto", "lat": 43.64439, "lng": -79.39965, "type": "FOOD + LYRIC", "song": "High Fives", "time": "45–75 min", "story": "GRETA received a direct 2026 name-check, making it one of the newest Toronto nightlife references in the route.", "access": "590 King St W. Confirm current hours, events, age requirements and reservations.", "food_label": "ORDER THE VIBE", "food": "Start with street-food-style bites and a drink that fits the night. The song names the venue, not a specific documented dish.", "src": "https://nowtoronto.com/culture/the-story-behind-drakes-greta-bar-shoutout-on-high-fives/"}, {"n": 2, "name": "Dave’s Hot Chicken — Yonge", "lat": 43.65716, "lng": -79.38164, "type": "BUSINESS CONNECTION", "song": "Artist / investor connection", "time": "30–45 min", "story": "A non-lyric bonus stop tied to Drake’s investment connection with the brand. We keep it explicitly separate from lyric locations.", "access": "328 Yonge St. Confirm current location hours before travelling.", "food_label": "6IX GUIDE PICK", "food": "Slider + tender + fries + Dave’s Sauce. Editorial pick only — not presented as a documented artist order.", "src": "https://about.daveshotchicken.com/locations/"}, {"n": 3, "name": "Sotto Sotto", "lat": 43.67374, "lng": -79.3965, "type": "FOOD + LYRIC", "song": "Pound Cake · 5AM in Toronto", "time": "60–90 min", "story": "A core food stop because the restaurant appears across multiple Toronto music references.", "access": "120 Avenue Rd. Confirm reservations and dress code.", "food_label": "ORDER THE VIBE", "food": "Pair an Italian pasta or signature antipasto with wine if appropriate for your evening. The connection is restaurant/wine context, not a specific documented dish.", "src": "https://sottosotto.ca/toronto/"}, {"n": 4, "name": "Joso’s", "lat": 43.67455, "lng": -79.3973, "type": "FOOD + LYRIC", "song": "5AM in Toronto", "time": "60–90 min", "story": "A direct restaurant reference and one of Toronto’s most distinctive seafood dining rooms.", "access": "202 Davenport Rd. Reserve ahead.", "food_label": "6IX GUIDE PICK", "food": "Grilled octopus, Gamberoni or whole grilled fish based on the current menu. These are Guide picks, not artist-order claims.", "src": "https://www.josos.com/menu/"}, {"n": 5, "name": "Paros Yorkville", "lat": 43.67062, "lng": -79.39455, "type": "RECENT CONNECTION", "song": "2026 Yorkville visit", "time": "60–120 min", "story": "A recent documented visit makes Paros a natural late-night finish while keeping the route concentrated around Yorkville.", "access": "119 Yorkville Ave. Check current event schedule and reservation requirements.", "food_label": "ORDER THE CONNECTION", "food": "The documented visit centered on premium spirits rather than a food lyric. For a shareable food order, the current Paros Platter is a practical 6IX Guide Pick.", "src": "https://parosyorkville.com/"}];
+const slug = "bellinis-bites";
+const map = L.map('map', {scrollWheelZoom:true});
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  maxZoom:19,
+  attribution:'&copy; OpenStreetMap contributors'
+}).addTo(map);
+const bounds = [];
+const markers = {};
+function icon(n) {
+  return L.divIcon({className:'',html:`<div class="pin">${String(n).padStart(2,'0')}</div>`,iconSize:[32,32],iconAnchor:[16,16],popupAnchor:[0,-17]});
+}
+stops.forEach(s => {
+  const m = L.marker([s.lat,s.lng],{icon:icon(s.n)}).addTo(map)
+    .bindPopup(`<b>${String(s.n).padStart(2,'0')} — ${s.name}</b><br>${s.song}<br><small>${s.type}</small>`);
+  markers[s.n]=m; bounds.push([s.lat,s.lng]);
+});
+L.polyline(stops.map(s=>[s.lat,s.lng]),{color:'#d6aa45',weight:2,opacity:.65,dashArray:'7 8'}).addTo(map);
+map.fitBounds(bounds,{padding:[35,35]});
+document.querySelectorAll('.mapfocus').forEach(b=>b.addEventListener('click',()=>{
+  const n=+b.dataset.stop, s=stops.find(x=>x.n===n); map.setView([s.lat,s.lng],15); markers[n].openPopup();
+  document.getElementById('map').scrollIntoView({behavior:'smooth',block:'center'});
+}));
+const checks=[...document.querySelectorAll('[data-check]')];
+function updateProgress(){
+  let done=0;
+  checks.forEach(c=>{const key=`6ixguide:${slug}:${c.dataset.check}`; c.checked=localStorage.getItem(key)==='1'; if(c.checked)done++;});
+  document.getElementById('prog').style.width=(done/checks.length*100)+'%';
+  document.getElementById('progtext').textContent=`${done} / ${checks.length} visited`;
+}
+checks.forEach(c=>c.addEventListener('change',()=>{localStorage.setItem(`6ixguide:${slug}:${c.dataset.check}`,c.checked?'1':'0');updateProgress();}));
+updateProgress();
+</script>
+</body>
+</html>

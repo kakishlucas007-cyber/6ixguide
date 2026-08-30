@@ -1,0 +1,54 @@
+[build]
+  publish = "public"
+  functions = "netlify/functions"
+
+[functions]
+  included_files = ["netlify/functions/private-guides/**"]
+
+[[redirects]]
+  from = "/guide/6ix-views"
+  to = "/.netlify/functions/guide?slug=6ix-views"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/guide/6ix-views/"
+  to = "/.netlify/functions/guide?slug=6ix-views"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/guide/6ix-weekend"
+  to = "/.netlify/functions/guide?slug=6ix-weekend"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/guide/6ix-weekend/"
+  to = "/.netlify/functions/guide?slug=6ix-weekend"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/guide/bellinis-bites"
+  to = "/.netlify/functions/guide?slug=bellinis-bites"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/guide/bellinis-bites/"
+  to = "/.netlify/functions/guide?slug=bellinis-bites"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/guide/track-by-track"
+  to = "/.netlify/functions/guide?slug=track-by-track"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/guide/track-by-track/"
+  to = "/.netlify/functions/guide?slug=track-by-track"
+  status = 200
+  force = true
