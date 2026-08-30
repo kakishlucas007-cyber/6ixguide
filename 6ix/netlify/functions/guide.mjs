@@ -1,6 +1,5 @@
 import crypto from "node:crypto";
-import fs from "node:fs/promises";
-import { fileURLToPath } from "node:url";
+import { GUIDES } from "./guide-content.mjs";
 
 const DEFAULT_PRODUCTS = {
   "6ix-views": ["6IX VIEWS", "6ix views"],
@@ -105,8 +104,7 @@ export async function handler(event) {
   const cookieName = `sixguide_${slug.replace(/-/g, "_")}`;
   const c = cookies(event.headers?.cookie || event.headers?.Cookie || "");
   if (c[cookieName] && verifyToken(c[cookieName], tokenSecret, slug)) {
-    const path = fileURLToPath(new URL(`./private-guides/${slug}.html`, import.meta.url));
-    const body = await fs.readFile(path, "utf8");
+    const body = GUIDES[slug];
     return {
       statusCode: 200,
       headers: {
